@@ -48,7 +48,13 @@ details.sc .in{padding:4px 12px 12px}
 <label class="chk"><input type="checkbox" id="cath"><span>Also look for Catholic book names<br><span class="hint">1 Samuel as 1 Kings, Ezra as 1 Esdras, and so on.</span></span></label></div>
 <div id="w_gap" style="display:none"><label class="f">How many words apart?</label><input type="number" id="gap" value="30"><div class="hint">30 is a good start. Smaller is stricter.</div></div>
 <label class="chk" id="w_spell"><input type="checkbox" id="spell"><span><b>Include old spelling variants</b><br><span class="hint">Finds iustification and similar. Takes a little longer.</span></span></label>
-<label class="f">3. Where should it search?</label>
+<label class="f">3. Which collections?</label>
+<div id="sets"><label class="chk"><input type="checkbox" data-s="regular" checked><span><b>Original library</b><br><span class="hint">The main library and the Puritans.</span></span></label>
+<label class="chk"><input type="checkbox" data-s="catholic"><span><b>Roman Catholic</b><br><span class="hint">Roman Catholic authors and books.</span></span></label>
+<label class="chk"><input type="checkbox" data-s="journals"><span><b>Journals</b><br><span class="hint">Theological journals.</span></span></label>
+<label class="chk"><input type="checkbox" data-s="fathers"><span><b>Church Fathers</b><br><span class="hint">Ante-Nicene and Nicene/Post-Nicene Fathers.</span></span></label></div>
+<div class="hint">The traditions, century and authors below only narrow the Original library.</div>
+<label class="f">4. Where should it search?</label>
 <details class="sc"><summary><span class="n">Traditions and century</span><span class="cur" id="cur_t">All</span></summary><div class="in"><div class="chips" id="trad"></div>
 <label class="f" style="margin-top:12px">Century</label><select id="cent"></select></div></details>
 <details class="sc"><summary><span class="n">Authors</span><span class="cur" id="cur_a">none picked</span></summary><div class="in"><div class="picked" id="apick"></div><input type="text" id="as" placeholder="Type to find an author" style="margin-top:6px" autocomplete="off"><div class="list" id="alist"></div><div class="hint">Leave empty to search every author.</div></div></details>
@@ -110,7 +116,8 @@ function make(){$("err").textContent="";$("out").style.display="none";
  else if(cur=="scrnear"&&!t2)e="Type the term it must be near.";
  if(e){$("err").textContent=e;return}
  var r={type:cur,t1:t1,t2:t2,gap:$("gap").value,spell:$("spell").checked,ref:{book:$("sb").value,ch:$("ch").value,v1:$("v1").value,v2:$("v2").value,vulg:$("vulg").checked,cath:$("cath").checked},
-  related:(cur=="normal"?Object.keys(REL).filter(function(k){return REL[k]}):[]),relonly:!!($("relonly")&&$("relonly").checked&&cur=="normal"),traditions:Object.keys(tr).filter(function(k){return tr[k]}),century:$("cent").value,authors:Object.keys(au)};
+  related:(cur=="normal"?Object.keys(REL).filter(function(k){return REL[k]}):[]),relonly:!!($("relonly")&&$("relonly").checked&&cur=="normal"),sets:[].filter.call($("sets").querySelectorAll("input"),function(c){return c.checked}).map(function(c){return c.getAttribute("data-s")}),traditions:Object.keys(tr).filter(function(k){return tr[k]}),century:$("cent").value,authors:Object.keys(au)};
+ if(!r.sets.length)r.sets=["regular"];
  var b=btoa(unescape(encodeURIComponent(JSON.stringify(r)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
  $("code").value="LSR1."+b;$("out").style.display="block";$("code").focus();$("code").select()}
 function cp(){var c=$("code");c.focus();c.select();c.setSelectionRange(0,999999);var ok=false;try{ok=document.execCommand("copy")}catch(e){}
